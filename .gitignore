@@ -26,3 +26,4 @@ dist-ssr
 # Local tooling and deployment state
 .vercel
 .claude/
+.env*
