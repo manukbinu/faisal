@@ -2,33 +2,110 @@
  * All of the site's content lives in this file.
  *
  * Edit the text here and every section updates; the components hold no text
- * about Faisal of their own. Everything below comes from his CV. Keep it that
- * way: add a fact only when it is true, and leave an optional field out rather
- * than guessing it.
+ * about Faisal of their own. Everything comes from his CV, with one exception:
+ * the skill percentages (see `tech` below) are estimates for him to correct.
+ *
+ * Text wrapped in **double asterisks** is shown in bold.
  *
  * Keep this file plain data with no imports. vite.config.ts (page title and
  * link-preview tags) and scripts/make-og.mjs (preview image) read it too.
  */
 
-export interface Fact {
-  /** Shown large. A number in it ("15+", "2022") counts up when it scrolls into view. */
+/** Icons available to the content. Each name is mapped to a drawing in components/Icon.tsx. */
+export type IconName =
+  | 'arrow-down'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'arrows-left-right'
+  | 'award'
+  | 'briefcase'
+  | 'building'
+  | 'bullhorn'
+  | 'calendar'
+  | 'car'
+  | 'certificate'
+  | 'check'
+  | 'chevron-right'
+  | 'circle-check'
+  | 'code'
+  | 'compass'
+  | 'cubes'
+  | 'database'
+  | 'desktop'
+  | 'diagram'
+  | 'download'
+  | 'envelope'
+  | 'globe'
+  | 'graduation'
+  | 'language'
+  | 'laptop-code'
+  | 'layers'
+  | 'linkedin'
+  | 'list-check'
+  | 'location'
+  | 'mobile'
+  | 'paper-plane'
+  | 'pen-ruler'
+  | 'phone'
+  | 'plug'
+  | 'rocket'
+  | 'school'
+  | 'star'
+  | 'terminal'
+  | 'trophy'
+  | 'users'
+  | 'whatsapp'
+  | 'wordpress'
+  | 'xmark'
+
+/** Brand logos available to the skill cards (components/Icon.tsx). */
+export type BrandLogo =
+  | 'angular'
+  | 'bootstrap'
+  | 'css'
+  | 'git'
+  | 'html5'
+  | 'javascript'
+  | 'jquery'
+  | 'mysql'
+  | 'php'
+  | 'sass'
+  | 'wordpress'
+
+export interface IconText {
+  icon: IconName
+  text: string
+}
+
+export interface Stat {
+  /** A number in it ("15+") counts up when it scrolls into view. */
   value: string
   label: string
-  /** Where the count-up starts. Defaults to 0. */
-  countFrom?: number
 }
 
-export interface Language {
-  name: string
-  level: string
-}
-
-export type SkillGroupId = 'technical' | 'design' | 'web' | 'marketing' | 'project' | 'team'
-
-export interface SkillGroup {
-  id: SkillGroupId
+export interface Award {
+  icon: IconName
+  /** Colour of the icon tile. */
+  tone: 'gold' | 'cyan' | 'blue'
   title: string
+  org: string
+  detail: string
+}
+
+export interface TagGroup {
+  title: string
+  icon: IconName
   items: string[]
+}
+
+export interface TechSkill {
+  category: string
+  name: string
+  /** Give a brand `logo`, or an `icon` for skills that have no logo. */
+  logo?: BrandLogo
+  icon?: IconName
+  /** 0 to 100: the length of the bar. */
+  proficiency: number
 }
 
 export interface Job {
@@ -37,34 +114,17 @@ export interface Job {
   /** First and last year. Use `null` as the end of a current role. */
   start: number
   end: number | null
-  /** Job title. The CV gives none, so it stays out until Faisal supplies it. */
+  /** Job title. The CV gives none, so the employer is the heading until one is added. */
   role?: string
-  /** Marks UAE experience with a tag. */
-  uae?: boolean
   bullets: string[]
-  tech: string[]
 }
 
-export type WorkKind = 'app' | 'website' | 'cms'
-
-export interface WorkItem {
-  kind: WorkKind
-  title: string
-  context: string
-  period: string
+export interface Project {
+  icon: IconName
+  name: string
   description: string
-  tags: string[]
-  /** Optional link to the live project. */
-  url?: string
-  /** Optional screenshot: a file name in public/, for example "erp.png". */
-  image?: string
-}
-
-export interface Award {
-  title: string
-  org: string
-  year?: number
-  detail: string
+  bullets: string[]
+  stack: string[]
 }
 
 export interface Certification {
@@ -77,45 +137,86 @@ export interface Certification {
 export interface Education {
   title: string
   school: string
-  place?: string
   years: string
+}
+
+/** One card on the "Explore My Journey" map, placed on a 3000 × 2000 canvas. */
+export interface JourneyNode {
+  id: string
+  kind: 'hero' | 'role' | 'skills' | 'project' | 'award' | 'cta'
+  x: number
+  y: number
+  icon: IconName
+  tag: string
+  title: string
+  sub: string
+  items: string[]
+}
+
+/** One step of the guided tour: fly to a node (or a point) at a zoom level. */
+export interface JourneyStop {
+  node?: string
+  x?: number
+  y?: number
+  scale: number
+  code: string
+  caption: string
 }
 
 export interface Profile {
   name: string
+  /** The name he goes by, for greetings such as "Hello Faisal". */
+  shortName: string
   initials: string
   headline: string
-  pitch: string
   location: string
   city: string
   countryCode: string
-  /** Set to false once he has a job: the pill, tile and wording change. */
-  openToWork: boolean
-  availability: string
-  /** Left out on purpose. Add a line such as "Employment visa" to show it. */
-  visa?: string
   contact: {
     email: string
     /** Shown as written; links use its digits. */
     phone: string
-    /** Add `number` (digits only, with country code) if WhatsApp uses another number. */
-    whatsapp: { greeting: string; number?: string }
+    phoneLabel: string
+    /** One entry per WhatsApp number. Leave `number` out to use the phone number above. */
+    whatsapp: Array<{ label: string; number?: string }>
+    whatsappGreeting: string
     linkedin: string
+    linkedinLabel: string
+    locationLabel: string
     /** File name of the CV inside public/. */
     cv: string
   }
-  facts: Fact[]
-  about: string[]
-  languages: Language[]
-  extras: { drivingLicence?: string; travel?: string; noticePeriod?: string }
-  skills: SkillGroup[]
-  experienceIntro: string
-  experience: Job[]
-  workIntro: string
-  work: WorkItem[]
+  hero: {
+    greeting: string
+    /** The first is emphasised; all are separated by dots under the name. */
+    titles: string[]
+    intro: string
+    badges: IconText[]
+    /** The two pills that float beside the photo. */
+    chips: [IconText, IconText]
+  }
+  about: {
+    paragraphs: string[]
+    stats: Stat[]
+  }
   awards: Award[]
+  skills: {
+    /** Shown first, as a cloud of tags: his headline discipline. */
+    lead: TagGroup
+    tech: TechSkill[]
+    /** More tag clouds, after the skill cards. */
+    more: TagGroup[]
+  }
+  experience: Job[]
+  projects: Project[]
   certifications: Certification[]
+  certificationTags: string[]
   education: Education[]
+  contactIntro: string
+  journey: {
+    nodes: JourneyNode[]
+    tour: JourneyStop[]
+  }
   seo: { description: string }
 }
 
@@ -133,81 +234,83 @@ const ORG = {
   channelsoftech: 'Channelsoftech Private Limited',
 } as const
 
+const EMAIL = 'faisalnijas@gmail.com'
+
 export const profile: Profile = {
   name: 'Muhammed Faisal',
+  shortName: 'Faisal',
   initials: 'MF',
   headline: 'Front-End Developer & UI/UX Designer',
-  pitch:
-    'I design and build responsive web interfaces, from Angular applications and REST API integrations to WordPress websites.',
   location: 'Dubai, United Arab Emirates',
   city: 'Dubai',
   countryCode: 'AE',
 
-  openToWork: true,
-  availability: 'Available immediately',
-
   contact: {
-    email: 'faisalnijas@gmail.com',
+    email: EMAIL,
     phone: '+971 50 842 2325',
-    whatsapp: {
-      greeting: 'Hi Faisal, I saw your portfolio and would like to talk about an opportunity.',
-    },
+    phoneLabel: 'Phone (UAE)',
+    whatsapp: [{ label: 'UAE' }],
+    whatsappGreeting: 'Hi Faisal, I saw your portfolio and would like to talk about an opportunity.',
     linkedin: 'https://www.linkedin.com/in/muhammed-faisal-88383a119/',
+    linkedinLabel: 'linkedin.com/in/muhammed-faisal-88383a119',
+    locationLabel: 'Dubai, UAE',
     cv: 'Muhammed-Faisal-CV.pdf',
   },
 
-  // Each number is taken from the CV's dates: first job in 2011, and the
-  // Advansoft role in Dubai from 2014 to 2018.
-  facts: [
-    { value: '15+', label: 'Years in web development' },
-    { value: '4', label: 'Years working in Dubai' },
-    // A year should not count up from zero, so this one rolls from 2011, his first year of work.
-    { value: '2022', label: 'Best UI/UX Designer award', countFrom: 2011 },
-  ],
-
-  about: [
-    'I’m a front-end developer and UI/UX designer based in Dubai. My experience covers web development, digital solutions and project coordination, across both software development and digital marketing.',
-    'I manage client relationships, coordinate technical teams and deliver projects efficiently, with solutions shaped around business objectives. My focus is on quality, client satisfaction and business growth.',
-  ],
-
-  languages: [
-    { name: 'English', level: 'Fluent' },
-    { name: 'Hindi', level: 'Fluent' },
-    { name: 'Malayalam', level: 'Native' },
-    { name: 'Arabic', level: 'Read and write' },
-  ],
-
-  extras: {
-    drivingLicence: 'UAE driving licence',
-    travel: 'Willing to travel',
-    noticePeriod: 'Immediate',
+  hero: {
+    greeting: 'Hello, I’m',
+    titles: ['Front-End Developer', 'UI/UX Designer', 'Responsive Web'],
+    intro:
+      'Front-end developer and UI/UX designer with **15+ years** of experience building responsive web interfaces — from Angular applications and REST API integrations to WordPress websites.',
+    badges: [
+      { icon: 'location', text: 'Dubai, UAE (Available Immediately)' },
+      { icon: 'car', text: 'UAE Driving Licence · Willing to Travel' },
+    ],
+    chips: [
+      { icon: 'trophy', text: 'Best UI/UX Designer 2022' },
+      { icon: 'code', text: '15+ Years in Web' },
+    ],
   },
 
-  skills: [
+  about: {
+    paragraphs: [
+      'I’m a **front-end developer and UI/UX designer** based in Dubai. My experience covers web development, digital solutions and project coordination, across both software development and digital marketing.',
+      'My core stack is **HTML, CSS, JavaScript and Angular**, alongside **PHP and WordPress** — building responsive interfaces, integrating RESTful APIs and keeping websites running well.',
+      'I manage client relationships, coordinate technical teams and deliver projects efficiently, shaping solutions around business objectives with a strong focus on **quality, client satisfaction and business growth**.',
+      'My design work earned the **Best UI/UX Designer award** at Ionob Technologies in 2022, and an award from Advansoft in Dubai for delivering the company website.',
+    ],
+    // Each number is taken from the CV's dates: first job in 2011, six
+    // employers, the Advansoft role in Dubai from 2014 to 2018, two awards.
+    stats: [
+      { value: '15+', label: 'Years Experience' },
+      { value: '6', label: 'Companies' },
+      { value: '4', label: 'Years in Dubai' },
+      { value: '2', label: 'Awards Won' },
+    ],
+  },
+
+  awards: [
     {
-      id: 'technical',
-      title: 'Technical expertise',
-      // The CV's list, plus the tools it names inside the experience entries.
-      items: [
-        'HTML',
-        'CSS',
-        'SASS',
-        'JavaScript',
-        'Angular',
-        'jQuery',
-        'Bootstrap',
-        'PHP',
-        'WordPress',
-        'MySQL',
-        'RESTful APIs',
-        'API Integration',
-        'Database Management',
-        'Git',
-      ],
+      icon: 'trophy',
+      tone: 'gold',
+      title: 'Best UI/UX Designer 2022',
+      org: ORG.ionob,
+      detail:
+        'Awarded by Ionob Technologies in recognition of design excellence and contributions to user interface and user experience design.',
     },
     {
-      id: 'design',
-      title: 'UI/UX and design',
+      icon: 'award',
+      tone: 'cyan',
+      title: 'Award for Website Delivery',
+      org: `${ORG.advansoft}, Dubai`,
+      detail: 'Received from Advansoft for successfully completing and delivering the company website.',
+    },
+  ],
+
+  skills: {
+    lead: {
+      title: 'UI/UX & Design',
+      icon: 'pen-ruler',
       items: [
         'User Interface Design',
         'User Experience Optimization',
@@ -216,55 +319,84 @@ export const profile: Profile = {
         'Usability Improvement',
       ],
     },
-    {
-      id: 'web',
-      title: 'Web development',
-      items: [
-        'Website Development',
-        'Front-End Development',
-        'Responsive Design',
-        'Website Maintenance',
-        'CMS Management',
-      ],
-    },
-    {
-      id: 'marketing',
-      title: 'Digital marketing',
-      items: [
-        'SEO',
-        'Social Media Management',
-        'Digital Advertising',
-        'Content Strategy',
-        'Online Brand Development',
-      ],
-    },
-    {
-      id: 'project',
-      title: 'Project management',
-      items: [
-        'Project Planning',
-        'Task Coordination',
-        'Timeline Management',
-        'Quality Assurance',
-        'Resource Coordination',
-      ],
-    },
-    {
-      id: 'team',
-      title: 'Team collaboration',
-      items: [
-        'Cross-Functional Collaboration',
-        'Team Coordination',
-        'Problem-Solving',
-        'Process Improvement',
-        'Technical Documentation',
-      ],
-    },
-  ],
 
-  experienceIntro: 'Six companies in the UAE and India since 2011, newest first.',
+    // ESTIMATES. The CV gives no skill ratings, so each `proficiency` below was
+    // set from how much the skill features in it. Faisal should replace them
+    // with his own numbers.
+    tech: [
+      { category: 'Frontend', name: 'HTML5', logo: 'html5', proficiency: 95 },
+      { category: 'Frontend', name: 'CSS3', logo: 'css', proficiency: 95 },
+      { category: 'Frontend', name: 'SASS', logo: 'sass', proficiency: 85 },
+      { category: 'Frontend', name: 'JavaScript', logo: 'javascript', proficiency: 88 },
+      { category: 'Frontend', name: 'Angular', logo: 'angular', proficiency: 88 },
+      { category: 'Frontend', name: 'jQuery', logo: 'jquery', proficiency: 82 },
+      { category: 'Frontend', name: 'Bootstrap', logo: 'bootstrap', proficiency: 85 },
+      { category: 'Frontend', name: 'Responsive Design', icon: 'mobile', proficiency: 95 },
 
-  // Any order works here: the page sorts by start year.
+      { category: 'Backend & CMS', name: 'WordPress', logo: 'wordpress', proficiency: 85 },
+      { category: 'Backend & CMS', name: 'PHP', logo: 'php', proficiency: 75 },
+      { category: 'Backend & CMS', name: 'RESTful APIs', icon: 'diagram', proficiency: 82 },
+      { category: 'Backend & CMS', name: 'API Integration', icon: 'plug', proficiency: 85 },
+
+      { category: 'Database & Tools', name: 'MySQL', logo: 'mysql', proficiency: 78 },
+      { category: 'Database & Tools', name: 'Database Management', icon: 'database', proficiency: 75 },
+      { category: 'Database & Tools', name: 'Git', logo: 'git', proficiency: 80 },
+    ],
+
+    more: [
+      {
+        title: 'Web Development',
+        icon: 'globe',
+        items: [
+          'Website Development',
+          'Front-End Development',
+          'Responsive Design',
+          'Website Maintenance',
+          'CMS Management',
+        ],
+      },
+      {
+        title: 'Digital Marketing',
+        icon: 'bullhorn',
+        items: [
+          'SEO',
+          'Social Media Management',
+          'Digital Advertising',
+          'Content Strategy',
+          'Online Brand Development',
+        ],
+      },
+      {
+        title: 'Project Management',
+        icon: 'list-check',
+        items: [
+          'Project Planning',
+          'Task Coordination',
+          'Timeline Management',
+          'Quality Assurance',
+          'Resource Coordination',
+        ],
+      },
+      {
+        title: 'Team Collaboration',
+        icon: 'users',
+        items: [
+          'Cross-Functional Collaboration',
+          'Team Coordination',
+          'Problem-Solving',
+          'Process Improvement',
+          'Technical Documentation',
+        ],
+      },
+      {
+        title: 'Languages',
+        icon: 'language',
+        items: ['English (Fluent)', 'Hindi (Fluent)', 'Malayalam (Native)', 'Arabic (Read & Write)'],
+      },
+    ],
+  },
+
+  // Any order works here: the page sorts by start year, newest first.
   experience: [
     {
       company: ORG.ionob,
@@ -272,14 +404,13 @@ export const profile: Profile = {
       start: 2021,
       end: null,
       bullets: [
-        'Build responsive user interfaces for an ERP web application for Worldstar Holding, Dubai, using Angular components and services.',
-        'Integrate RESTful APIs so front-end applications and back-end services communicate seamlessly.',
-        'Develop and maintain RESTful APIs that support application features and third-party integrations.',
-        'Manage database operations, including data retrieval, updates and integration with back-end services.',
-        'Troubleshoot and resolve technical issues to keep the application stable and reliable.',
-        'Handle website updates, content changes and ongoing maintenance.',
+        'Build responsive user interfaces for an ERP web application for Worldstar Holding, Dubai, using Angular components and services',
+        'Integrate RESTful APIs so front-end applications and back-end services communicate seamlessly',
+        'Develop and maintain RESTful APIs that support application features and third-party integrations',
+        'Manage database operations, including data retrieval, updates and integration with back-end services',
+        'Troubleshoot and resolve technical issues to keep the application stable and reliable',
+        'Handle website updates, content changes and ongoing maintenance',
       ],
-      tech: ['Angular', 'RESTful APIs', 'API Integration'],
     },
     {
       company: ORG.emids,
@@ -287,12 +418,12 @@ export const profile: Profile = {
       start: 2020,
       end: 2021,
       bullets: [
-        'Maintained applications built with jQuery, HTML5, JavaScript, Angular and Bootstrap, with strong CSS and SASS.',
-        'Created reusable Angular components, services and modules to improve maintainability.',
-        'Worked with UI/UX designers to turn wireframes and design concepts into functional web pages.',
-        'Integrated front-end interfaces with back-end APIs for seamless data communication.',
+        'Maintained applications built with jQuery, HTML5, JavaScript, Angular and Bootstrap, with strong CSS and SASS',
+        'Created reusable Angular components, services and modules to improve maintainability',
+        'Worked with UI/UX designers to turn wireframes and design concepts into functional web pages',
+        'Developed reusable UI components to improve code maintainability and development efficiency',
+        'Integrated front-end interfaces with back-end APIs for seamless data communication',
       ],
-      tech: ['Angular', 'JavaScript', 'jQuery', 'HTML5', 'Bootstrap', 'CSS', 'SASS'],
     },
     {
       company: ORG.bten70,
@@ -300,27 +431,25 @@ export const profile: Profile = {
       start: 2018,
       end: 2020,
       bullets: [
-        'Maintained and updated existing websites to improve functionality, compatibility and performance.',
-        'Optimized API performance and database queries to improve response times.',
-        'Assisted in deploying web applications and resolving production issues.',
-        'Used Git for version control, source code management and team collaboration.',
+        'Maintained and updated existing websites to improve functionality, compatibility and performance',
+        'Optimized API performance and database queries to improve response times',
+        'Assisted in deploying web applications and resolving production issues',
+        'Used Git for version control, source code management and team collaboration',
       ],
-      tech: ['Git'],
     },
     {
       company: ORG.advansoft,
       place: 'Dubai World Trade Centre, Dubai, UAE',
       start: 2014,
       end: 2018,
-      uae: true,
       bullets: [
-        'Designed and developed the company website to establish a professional online presence, and received a company award for delivering it.',
-        'Created responsive pages for a seamless experience across desktop, tablet and mobile.',
-        'Implemented flexible layouts, media queries and responsive navigation components.',
-        'Collaborated with cross-functional teams to deliver solutions aligned with organizational requirements.',
-        'Troubleshot and resolved front-end issues to improve performance and reliability.',
+        'Designed and developed the company website to establish a professional online presence',
+        'Created responsive pages for a seamless experience across desktop, tablet and mobile',
+        'Implemented flexible layouts, media queries and responsive navigation components',
+        'Collaborated with cross-functional teams to deliver solutions aligned with organizational requirements',
+        'Troubleshot and resolved front-end issues to improve performance and reliability',
+        'Received a company award for successfully completing and delivering the website',
       ],
-      tech: ['Responsive Design', 'Flexible Layouts', 'Media Queries'],
     },
     {
       company: ORG.ipix,
@@ -328,11 +457,10 @@ export const profile: Profile = {
       start: 2012,
       end: 2014,
       bullets: [
-        'Developed responsive WordPress websites using themes, plugins and custom code.',
-        'Built and maintained websites with WordPress, PHP, HTML, CSS, JavaScript and MySQL.',
-        'Supported website testing and debugging to identify and resolve technical issues.',
+        'Developed responsive WordPress websites using themes, plugins and custom code',
+        'Built and maintained websites with WordPress, PHP, HTML, CSS, JavaScript and MySQL',
+        'Supported website testing and debugging to identify and resolve technical issues',
       ],
-      tech: ['WordPress', 'PHP', 'HTML', 'CSS', 'JavaScript', 'MySQL'],
     },
     {
       company: ORG.channelsoftech,
@@ -340,60 +468,48 @@ export const profile: Profile = {
       start: 2011,
       end: 2012,
       bullets: [
-        'Customized website designs, layouts and features to meet business needs.',
-        'Integrated website forms and interactive elements to improve user engagement.',
-        'Updated website content, images and layouts to keep them accurate and consistent.',
-        'Worked with senior developers to complete website development tasks.',
+        'Customized website designs, layouts and features to meet business needs',
+        'Integrated website forms and interactive elements to improve user engagement',
+        'Updated website content, images and layouts to keep them accurate and consistent',
+        'Worked with senior developers to complete website development tasks',
       ],
-      tech: [],
     },
   ],
 
-  workIntro: 'Three projects from the roles above.',
-
-  // Add `url` (live link) or `image` (file in public/) to a card when they exist.
-  work: [
+  projects: [
     {
-      kind: 'app',
-      title: 'ERP web application',
-      context: `Worldstar Holding, Dubai · at ${ORG.ionob}`,
-      period: '2021 – Present',
+      icon: 'layers',
+      name: 'ERP Web Application — Worldstar Holding, Dubai',
+      description: `ERP web application built at ${ORG.ionob} for Worldstar Holding, Dubai.`,
+      bullets: [
+        'Developed responsive user interfaces for the application',
+        'Implemented Angular components and services',
+        'Integrated back-end APIs for seamless data communication',
+      ],
+      stack: ['Angular', 'RESTful APIs', 'Responsive UI'],
+    },
+    {
+      icon: 'desktop',
+      name: `${ORG.advansoft} Company Website`,
       description:
-        'Responsive user interfaces for an ERP web application, built from Angular components and services and integrated with back-end APIs.',
-      tags: ['Angular', 'RESTful APIs', 'Responsive UI'],
+        'Company website designed and developed to establish a professional online presence for Advansoft in Dubai.',
+      bullets: [
+        'Responsive pages across desktop, tablet and mobile',
+        'Flexible layouts, media queries and responsive navigation',
+        'Recognised with a company award for its delivery',
+      ],
+      stack: ['Web Design', 'Responsive Design', 'Media Queries'],
     },
     {
-      kind: 'website',
-      title: `${ORG.advansoft} company website`,
-      context: `${ORG.advansoft}, Dubai`,
-      period: '2014 – 2018',
+      icon: 'wordpress',
+      name: `WordPress Websites — ${ORG.ipix}`,
       description:
-        'Designed and developed the company website to establish a professional online presence, with responsive pages for desktop, tablet and mobile. Its delivery earned a company award.',
-      tags: ['Web Design', 'Responsive Design', 'Front-End Development'],
-    },
-    {
-      kind: 'cms',
-      title: 'WordPress websites',
-      context: `${ORG.ipix}, Kozhikode`,
-      period: '2012 – 2014',
-      description:
-        'Responsive WordPress websites built with themes, plugins and custom code, then developed and maintained with PHP, HTML, CSS, JavaScript and MySQL.',
-      tags: ['WordPress', 'PHP', 'MySQL'],
-    },
-  ],
-
-  awards: [
-    {
-      title: 'Best UI/UX Designer',
-      org: ORG.ionob,
-      year: 2022,
-      detail:
-        'In recognition of design excellence and contributions to user interface and user experience design.',
-    },
-    {
-      title: 'Award for delivering the company website',
-      org: `${ORG.advansoft}, Dubai`,
-      detail: 'For successfully completing and delivering the company website.',
+        'Responsive WordPress websites built with themes, plugins and custom code.',
+      bullets: [
+        'Developed and maintained with WordPress, PHP, HTML, CSS, JavaScript and MySQL',
+        'Supported testing and debugging to identify and resolve technical issues',
+      ],
+      stack: ['WordPress', 'PHP', 'MySQL', 'JavaScript'],
     },
   ],
 
@@ -405,16 +521,15 @@ export const profile: Profile = {
     },
     {
       title: 'JavaScript Algorithms and Data Structures',
-      topics:
-        'JavaScript fundamentals, functions, arrays, objects, algorithms and data structures.',
+      topics: 'JavaScript fundamentals, functions, arrays, objects, algorithms and data structures.',
     },
   ],
+  certificationTags: ['#HTML', '#CSS', '#Flexbox', '#CSSGrid', '#JavaScript', '#Algorithms'],
 
   education: [
     {
       title: 'Bachelor in Computer Science',
-      school: 'University of Calicut',
-      place: 'Kerala, India',
+      school: 'University of Calicut, Kerala, India',
       years: '2008 – 2011',
     },
     {
@@ -423,6 +538,174 @@ export const profile: Profile = {
       years: '2005 – 2007',
     },
   ],
+
+  contactIntro:
+    'I’m actively looking for Front-End Developer and UI/UX Designer roles in the UAE. Available immediately.',
+
+  // "Explore My Journey": the career drawn as a map. Nodes sit on a 3000 × 2000
+  // canvas around the centre (1500, 1000); the tour flies between them in order.
+  journey: {
+    nodes: [
+      {
+        id: 'origin',
+        kind: 'hero',
+        x: 1500,
+        y: 1000,
+        icon: 'terminal',
+        tag: 'root@faisal:~$',
+        title: 'Muhammed Faisal',
+        sub: 'Front-End Developer · UI/UX Designer',
+        items: [],
+      },
+      {
+        id: 'r2011',
+        kind: 'role',
+        x: 460,
+        y: 640,
+        icon: 'code',
+        tag: 'module.load("2011")',
+        title: 'Channelsoftech',
+        sub: 'Bangalore · 2011 – 2012',
+        items: [
+          'Customized website designs & layouts',
+          'Forms & interactive elements',
+          'Worked with senior developers',
+        ],
+      },
+      {
+        id: 'r2012',
+        kind: 'role',
+        x: 940,
+        y: 510,
+        icon: 'wordpress',
+        tag: 'module.load("2012")',
+        title: 'IPIX Solutions',
+        sub: 'Kozhikode · 2012 – 2014',
+        items: ['Responsive WordPress websites', 'PHP · MySQL · JavaScript', 'Testing & debugging'],
+      },
+      {
+        id: 'r2014',
+        kind: 'role',
+        x: 1500,
+        y: 490,
+        icon: 'desktop',
+        tag: 'module.load("2014")',
+        title: 'Advansoft',
+        sub: 'Dubai, UAE · 2014 – 2018',
+        items: [
+          'Designed & built the company website',
+          'Responsive across every device',
+          'Company award for its delivery',
+        ],
+      },
+      {
+        id: 'r2018',
+        kind: 'role',
+        x: 2060,
+        y: 510,
+        icon: 'cubes',
+        tag: 'module.load("2018")',
+        title: 'Bten70',
+        sub: 'Kerala · 2018 – 2020',
+        items: ['Website maintenance & updates', 'API & database query tuning', 'Git version control'],
+      },
+      {
+        id: 'r2020',
+        kind: 'role',
+        x: 2540,
+        y: 640,
+        icon: 'laptop-code',
+        tag: 'module.load("2020")',
+        title: 'Emids Technologies',
+        sub: 'Bangalore · 2020 – 2021',
+        items: ['Reusable Angular components', 'Wireframes into web pages', 'jQuery · Bootstrap · SASS'],
+      },
+      {
+        id: 'r2021',
+        kind: 'role',
+        x: 2640,
+        y: 1050,
+        icon: 'diagram',
+        tag: 'module.load("2021")',
+        title: 'Ionob Technologies',
+        sub: 'Calicut · 2021 – Present',
+        items: [
+          'ERP UI for Worldstar Holding, Dubai',
+          'Angular components & services',
+          'RESTful API integration',
+        ],
+      },
+      {
+        id: 'skills',
+        kind: 'skills',
+        x: 2360,
+        y: 1440,
+        icon: 'layers',
+        tag: 'import { stack }',
+        title: 'Front-End & Design Stack',
+        sub: 'What I build with',
+        items: [
+          'HTML · CSS · SASS · JavaScript',
+          'Angular · jQuery · Bootstrap',
+          'PHP · WordPress · MySQL',
+          'UI/UX · Wireframing · Prototyping',
+        ],
+      },
+      {
+        id: 'projects',
+        kind: 'project',
+        x: 1790,
+        y: 1470,
+        icon: 'rocket',
+        tag: '$ deploy --prod',
+        title: 'Selected Projects',
+        sub: 'Web apps & websites, shipped',
+        items: ['ERP Web Application — Worldstar Holding', 'Advansoft Company Website', 'WordPress Websites'],
+      },
+      {
+        id: 'awards',
+        kind: 'award',
+        x: 1210,
+        y: 1470,
+        icon: 'trophy',
+        tag: 'achievement.unlock()',
+        title: 'Recognition',
+        sub: 'Awarded & certified',
+        items: [
+          'Best UI/UX Designer 2022',
+          'Advansoft website delivery award',
+          'Responsive Web Design certification',
+          'JavaScript Algorithms & Data Structures',
+        ],
+      },
+      {
+        id: 'contact',
+        kind: 'cta',
+        x: 560,
+        y: 1400,
+        icon: 'paper-plane',
+        tag: '$ connect --now',
+        title: 'Let’s build together',
+        sub: 'Dubai, UAE · Available immediately',
+        items: [EMAIL],
+      },
+    ],
+
+    tour: [
+      { node: 'origin', scale: 1.5, code: '$ whoami', caption: 'Muhammed Faisal — where the journey begins' },
+      { x: 1500, y: 1000, scale: 0.5, code: '$ git log --graph', caption: '15+ years, mapped as one connected system' },
+      { node: 'r2011', scale: 1.25, code: '> 2011', caption: 'It started in Bangalore — customizing websites' },
+      { node: 'r2012', scale: 1.25, code: '> 2012', caption: 'Building WordPress websites at IPIX Solutions' },
+      { node: 'r2014', scale: 1.25, code: '> 2014', caption: 'Four years in Dubai — the Advansoft website' },
+      { node: 'r2018', scale: 1.25, code: '> 2018', caption: 'Maintaining websites and tuning APIs' },
+      { node: 'r2020', scale: 1.25, code: '> 2020', caption: 'Reusable Angular components at Emids' },
+      { node: 'r2021', scale: 1.25, code: '> 2021', caption: 'ERP front-end for Worldstar Holding, Dubai' },
+      { node: 'skills', scale: 1.15, code: 'import *', caption: 'A front-end, web and design stack' },
+      { node: 'projects', scale: 1.2, code: 'deploy()', caption: 'Web applications and websites, shipped' },
+      { node: 'awards', scale: 1.3, code: 'unlock()', caption: 'Recognised for UI/UX design and delivery' },
+      { node: 'contact', scale: 1.4, code: 'connect()', caption: 'Let’s build something — get in touch' },
+    ],
+  },
 
   seo: {
     description:

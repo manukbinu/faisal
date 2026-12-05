@@ -1,96 +1,83 @@
-import { ArrowUpRight, BadgeCheck, GraduationCap, Trophy, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { profile } from '../../data/profile.ts'
-import { Section } from '../layout/Section.tsx'
-import { Reveal } from '../ui/Reveal.tsx'
+import { Icon } from '../Icon.tsx'
+import { Tilt } from '../Tilt.tsx'
 
-function Panel({
-  icon: Icon,
-  title,
-  delay,
-  children,
-}: {
-  icon: LucideIcon
-  title: string
-  delay: number
-  children: ReactNode
-}) {
-  return (
-    <Reveal delay={delay} className="h-full">
-      <article className="h-full rounded-2xl border border-line bg-surface p-6 shadow-card">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
-          >
-            <Icon size={20} />
-          </span>
-          <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
-        </div>
-        <ul className="mt-5 space-y-5">{children}</ul>
-      </article>
-    </Reveal>
-  )
-}
-
+/**
+ * Awards and highlights. The reference design features a LinkedIn post in the
+ * left card; Faisal's CV has none, so his certifications take that place.
+ */
 export function Recognition() {
+  const { awards, certifications, certificationTags } = profile
+
   return (
-    <Section
-      id="recognition"
-      eyebrow="Recognition"
-      title="Awards, certifications and education"
-    >
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel icon={Trophy} title="Awards" delay={0}>
-          {profile.awards.map((award) => (
-            <li key={award.title}>
-              <p className="font-semibold text-ink">
-                {award.title}
-                {award.year && <span className="tabular-nums"> · {award.year}</span>}
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-brand">{award.org}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{award.detail}</p>
-            </li>
-          ))}
-        </Panel>
+    <section id="recognition" className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-tag">Recognition</span>
+          <h2 className="section-title">Awards &amp; Highlights</h2>
+        </div>
 
-        <Panel icon={BadgeCheck} title="Certifications" delay={80}>
-          {profile.certifications.map((certification) => (
-            <li key={certification.title}>
-              <p className="font-semibold text-ink">{certification.title}</p>
-              {certification.issuer && (
-                <p className="mt-0.5 text-sm font-medium text-brand">{certification.issuer}</p>
-              )}
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{certification.topics}</p>
-              {certification.url && (
-                <a
-                  href={certification.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-brand underline-offset-4 hover:underline"
-                >
-                  View certificate
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              )}
-            </li>
-          ))}
-        </Panel>
+        <div className="recognition-grid">
+          <Tilt className="linkedin-post-card cert-card">
+            <div className="lp-header">
+              <div className="lp-brand">
+                <div className="lp-logo">
+                  <Icon name="certificate" />
+                </div>
+                <div>
+                  <span className="lp-company">Certifications</span>
+                  <span className="lp-meta">
+                    {certifications.length} completed &middot; Front-end fundamentals
+                  </span>
+                </div>
+              </div>
+              <span className="lp-badge">
+                <Icon name="star" /> Featured
+              </span>
+            </div>
 
-        <Panel icon={GraduationCap} title="Education" delay={160}>
-          {profile.education.map((entry) => (
-            <li key={entry.title}>
-              <p className="font-semibold text-ink">{entry.title}</p>
-              <p className="mt-0.5 text-sm font-medium text-brand">
-                {entry.school}
-                {entry.place && `, ${entry.place}`}
-              </p>
-              <p className="mt-1.5 text-sm text-muted tabular-nums">{entry.years}</p>
-            </li>
-          ))}
-        </Panel>
+            <ul className="cert-list">
+              {certifications.map((certification) => (
+                <li key={certification.title}>
+                  <h3>{certification.title}</h3>
+                  {certification.issuer && <p className="cert-issuer">{certification.issuer}</p>}
+                  <p>{certification.topics}</p>
+                  {certification.url && (
+                    <p>
+                      <a href={certification.url} target="_blank" rel="noopener noreferrer">
+                        View certificate
+                      </a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className="lp-tags">
+              {certificationTags.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+          </Tilt>
+
+          <div className="award-cards">
+            {awards.map((award) => (
+              <Tilt key={award.title} className="award-card">
+                <div className={`award-icon ${award.tone}`}>
+                  <Icon name={award.icon} />
+                </div>
+                <div className="award-info">
+                  <h3>{award.title}</h3>
+                  <p>{award.detail}</p>
+                  <span className="award-company">
+                    <Icon name="building" /> {award.org}
+                  </span>
+                </div>
+              </Tilt>
+            ))}
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }

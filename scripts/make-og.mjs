@@ -1,11 +1,11 @@
 /**
  * Renders the link-preview card (public/og.png, 1200×630) and the iOS
  * home-screen icon (public/apple-touch-icon.png) from src/data/profile.ts and
- * the portrait photo.
+ * the portrait photo, in the same dark style as the site's hero.
  *
  *   npm run og
  *
- * Run it again whenever the name, headline or photo changes. It needs Google
+ * Run it again whenever the name, titles or photo change. It needs Google
  * Chrome or Chromium; set CHROME_PATH if yours is somewhere unusual.
  */
 import { execFileSync } from 'node:child_process'
@@ -40,11 +40,14 @@ const dataUri = (file, mime) =>
 
 const fontFile = (name) => `node_modules/@fontsource-variable/${name}-latin-wght-normal.woff2`
 
+// The site's colours (src/index.css).
+const color = { dark: '#0f172a', primary: '#1a56db', accent: '#06b6d4', text: '#e2e8f0', muted: '#94a3b8' }
+
 const head = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: Display; font-weight: 200 800; src: url(${dataUri(fontFile('plus-jakarta-sans/files/plus-jakarta-sans'), 'font/woff2')}) format('woff2'); }
 @font-face { font-family: Body; font-weight: 100 900; src: url(${dataUri(fontFile('inter/files/inter'), 'font/woff2')}) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 300 700; src: url(${dataUri(fontFile('fira-code/files/fira-code'), 'font/woff2')}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: ${color.dark}; }
 </style></head>`
 
 function render(name, width, height, body) {
@@ -73,37 +76,40 @@ function render(name, width, height, body) {
   console.log(`wrote public/${name}.png (${width}×${height})`)
 }
 
-const green = '#34d399'
-const [firstFact] = profile.facts
-const footer = [
-  profile.location,
-  firstFact ? `${firstFact.value} ${firstFact.label.toLowerCase()}` : '',
-].filter(Boolean)
+const { hero } = profile
+const titles = hero.titles
+  .map((title, index) =>
+    index === 0
+      ? `<span style="color:${color.text};font-weight:600">${escapeHtml(title)}</span>`
+      : escapeHtml(title),
+  )
+  .join(` <span style="color:${color.primary}">&middot;</span> `)
 
-const pill = profile.openToWork
-  ? `<div style="display:inline-flex;align-items:center;gap:14px;padding:12px 28px 12px 20px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(110,231,183,.6);font-size:28px;font-weight:600;color:#6ee7b7">
-       <span style="width:16px;height:16px;border-radius:50%;background:${green}"></span>
-       Open to work · ${escapeHtml(profile.availability)}
-     </div>`
-  : '<div></div>'
+const badge = hero.badges[0]
+  ? `<div style="margin-top:36px;display:inline-block;padding:11px 26px;border-radius:999px;background:rgba(26,86,219,.15);border:1.5px solid rgba(26,86,219,.4);color:${color.accent};font-size:26px;font-weight:500">${escapeHtml(hero.badges[0].text)}</div>`
+  : ''
 
 const card = `
-<div style="position:relative;width:1200px;height:630px;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;font-family:Body,sans-serif;background:radial-gradient(900px 520px at 100% 0%,rgba(16,185,129,.34),transparent 62%),radial-gradient(760px 520px at 0% 100%,rgba(138,180,255,.2),transparent 62%),#00366d">
-  <div style="display:flex;align-items:center;justify-content:space-between">
-    ${pill}
-    <img src="${dataUri('src/assets/faisal.jpg', 'image/jpeg')}" alt="" style="width:136px;height:136px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:5px solid ${profile.openToWork ? green : 'rgba(255,255,255,.4)'};padding:5px">
-  </div>
-  <div>
-    <div style="font-family:Display,sans-serif;font-weight:800;font-size:96px;line-height:1;letter-spacing:-0.035em">${escapeHtml(profile.name)}</div>
-    <div style="margin-top:22px;font-family:Display,sans-serif;font-weight:600;font-size:42px;line-height:1.15;color:#c9d8ee">${escapeHtml(profile.headline)}</div>
-  </div>
-  <div style="display:flex;align-items:center;gap:18px;font-size:28px;font-weight:500;color:#c9d8ee">
-    ${footer.map((text) => `<span>${escapeHtml(text)}</span>`).join('<span style="opacity:.5">•</span>')}
+<div style="position:relative;width:1200px;height:630px;overflow:hidden;background:${color.dark};color:${color.text};font-family:Body,sans-serif">
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(26,86,219,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(26,86,219,.08) 1px,transparent 1px);background-size:50px 50px"></div>
+  <div style="position:absolute;width:640px;height:640px;border-radius:50%;background:${color.primary};filter:blur(110px);opacity:.3;top:-260px;left:-160px"></div>
+  <div style="position:absolute;width:460px;height:460px;border-radius:50%;background:${color.accent};filter:blur(110px);opacity:.18;bottom:-200px;right:-80px"></div>
+
+  <div style="position:relative;height:100%;display:flex;align-items:center;justify-content:space-between;gap:56px;padding:0 80px">
+    <div>
+      <div style="font-size:30px;font-weight:500;color:${color.accent}">${escapeHtml(hero.greeting)}</div>
+      <div style="margin-top:6px;font-size:80px;font-weight:800;line-height:1.1;letter-spacing:-0.02em;background:linear-gradient(135deg,#fff 0%,${color.accent} 100%);-webkit-background-clip:text;background-clip:text;color:transparent">${escapeHtml(profile.name)}</div>
+      <div style="margin-top:18px;font-size:26px;font-weight:500;color:${color.muted};white-space:nowrap">${titles}</div>
+      ${badge}
+    </div>
+    <div style="flex-shrink:0;width:268px;height:268px;border-radius:50%;padding:5px;background:linear-gradient(135deg,${color.primary},${color.accent},${color.primary});box-shadow:0 0 60px rgba(26,86,219,.45),0 0 120px rgba(6,182,212,.22)">
+      <img src="${dataUri('src/assets/faisal.jpg', 'image/jpeg')}" alt="" style="display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center top;border:4px solid ${color.dark}">
+    </div>
   </div>
 </div>`
 
 const icon = `
-<div style="width:180px;height:180px;display:grid;place-items:center;background:#00366d;color:#fff;font-family:Display,sans-serif;font-weight:800;font-size:84px;letter-spacing:-0.04em">${escapeHtml(profile.initials)}</div>`
+<div style="width:180px;height:180px;display:grid;place-items:center;background:linear-gradient(135deg,${color.primary},${color.accent});color:#fff;font-family:Body,sans-serif;font-weight:800;font-size:82px;letter-spacing:-0.04em">${escapeHtml(profile.initials)}</div>`
 
 mkdirSync(work, { recursive: true })
 try {

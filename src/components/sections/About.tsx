@@ -1,74 +1,68 @@
-import {
-  BadgeCheck,
-  CalendarCheck,
-  Car,
-  Languages,
-  MapPin,
-  Plane,
-  type LucideIcon,
-} from 'lucide-react'
+import portrait from '../../assets/faisal.jpg'
 import { profile } from '../../data/profile.ts'
-import { Section } from '../layout/Section.tsx'
-import { Reveal } from '../ui/Reveal.tsx'
-
-interface Row {
-  icon: LucideIcon
-  label: string
-  value: string
-}
-
-const languages = profile.languages
-  .map((language) => `${language.name} (${language.level.toLowerCase()})`)
-  .join(', ')
-
-// A row with no value in profile.ts is simply not shown.
-const rows: Row[] = [
-  { icon: MapPin, label: 'Based in', value: profile.location },
-  { icon: Languages, label: 'Languages', value: languages },
-  { icon: Car, label: 'Driving licence', value: profile.extras.drivingLicence },
-  { icon: Plane, label: 'Travel', value: profile.extras.travel },
-  {
-    icon: CalendarCheck,
-    label: 'Notice period',
-    value: profile.openToWork ? profile.extras.noticePeriod : undefined,
-  },
-  { icon: BadgeCheck, label: 'Visa status', value: profile.visa },
-].flatMap((row) => (row.value ? [{ ...row, value: row.value }] : []))
+import { Icon } from '../Icon.tsx'
+import { Rich } from '../Rich.tsx'
 
 export function About() {
-  const [lead, ...rest] = profile.about
+  const { about, awards, name } = profile
 
   return (
-    <Section id="about" eyebrow="About" title="About me">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
-        <Reveal className="space-y-5 leading-relaxed text-pretty">
-          <p className="text-xl text-ink">{lead}</p>
-          {rest.map((paragraph) => (
-            <p key={paragraph} className="text-lg text-muted">
-              {paragraph}
-            </p>
-          ))}
-        </Reveal>
+    <section id="about" className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-tag">Who I Am</span>
+          <h2 className="section-title">About Me</h2>
+        </div>
 
-        <Reveal delay={100}>
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface shadow-card">
-            {rows.map(({ icon: Icon, label, value }) => (
-              <li key={label} className="flex gap-4 p-5">
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
-                >
-                  <Icon size={18} />
-                </span>
-                <p className="min-w-0">
-                  <span className="block text-sm text-muted">{label}</span>
-                  <span className="mt-0.5 block font-semibold text-ink">{value}</span>
-                </p>
-              </li>
+        <div className="about-grid">
+          <div className="about-avatar">
+            <div className="avatar-ring">
+              <div className="avatar-inner">
+                <img
+                  src={portrait}
+                  alt={name}
+                  className="avatar-photo"
+                  width={161}
+                  height={208}
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div className="avatar-awards">
+              {awards.map((award) => (
+                <div key={award.title} className="award-chip">
+                  <Icon name={award.icon} />
+                  <div>
+                    <strong>{award.title}</strong>
+                    <span>{award.org}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="about-text">
+            {about.paragraphs.map((paragraph) => (
+              <p key={paragraph}>
+                <Rich text={paragraph} />
+              </p>
             ))}
-          </ul>
-        </Reveal>
+
+            <div className="about-stats">
+              {about.stats.map((stat) => (
+                <div key={stat.label} className="stat">
+                  {/* The visible number counts up, so screen readers get the final value. */}
+                  <span className="stat-num" aria-hidden="true">
+                    {stat.value}
+                  </span>
+                  <span className="sr-only">{stat.value}</span>
+                  <span className="stat-label">{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }

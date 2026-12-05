@@ -1,6 +1,9 @@
 # Muhammed Faisal — portfolio
 
-A single-page portfolio built with React, TypeScript, Vite and Tailwind CSS.
+A single-page portfolio built with React, TypeScript, Vite and Tailwind CSS, with GSAP for motion.
+
+The design follows Manu K Binu's portfolio ([manukbinu.com](https://manukbinu.com)): same layout,
+colours, cards and animations, with Faisal's content.
 
 ## Run it
 
@@ -15,22 +18,28 @@ npm run lint
 ## Change the content
 
 Everything on the page comes from one file: [`src/data/profile.ts`](src/data/profile.ts).
-Edit the text there and every section, the page title and the link-preview tags update.
-The components hold no text about Faisal.
+Edit the text there and every section, the journey map, the page title and the link-preview
+tags update. The components hold no text about Faisal.
 
-Useful switches in that file:
+Things to know in that file:
 
-- `openToWork` — set to `false` once he has a job. The green pill, the "Now" tile and the wording change.
-- `facts` — the hero tiles. A number in a value ("15+", "2022") counts up when it scrolls into view; `countFrom` sets where it starts.
-- `role` on each job — the CV gives no job titles, so none are shown until they are added.
-- `url` and `image` on each "Selected work" card — add a live link or a screenshot (a file in `public/`).
-- `issuer` and `url` on each certification.
-- `visa` — left out on purpose. Add a line to show it in the About section.
+- **Skill percentages are estimates.** The CV gives no skill ratings, so each `proficiency`
+  under `skills.tech` was set from how much the skill features in it. Faisal should replace
+  them with his own numbers.
+- `role` on each job — the CV gives no job titles, so the employer is the heading until one is added.
+- `issuer` and `url` on each certification — not in the CV yet.
+- `contact.whatsapp` — one entry per WhatsApp number. With two, the floating button opens a
+  small menu, one option per number.
+- `journey` — the nodes and guided tour of the "Explore My Journey" map.
+- Text wrapped in `**double asterisks**` is shown in bold.
 
 ## Change the look
 
-Colours, fonts and shadows are design tokens at the top of [`src/index.css`](src/index.css),
-once for the light theme and once for the dark one. Change them there and the whole site follows.
+| What | Where |
+| --- | --- |
+| Colours and fonts | The tokens at the top of [`src/index.css`](src/index.css) |
+| Layout and component styles | [`src/styles/portfolio.css`](src/styles/portfolio.css): a class-for-class port of the reference site's stylesheet, with this site's additions at the bottom |
+| Icons | [`src/components/Icon.tsx`](src/components/Icon.tsx): Font Awesome drawings and brand logos, drawn as inline SVG |
 
 ## Motion
 
@@ -38,20 +47,20 @@ All of it switches off for visitors who ask their device for reduced motion.
 
 | Effect | Where it lives |
 | --- | --- |
-| Hero numbers count up | `src/components/ui/CountUp.tsx` |
-| Skills cards stack while scrolling | `.stack-card` in `src/index.css`, `src/hooks/useStackDepth.ts` |
-| Experience cards tilt in 3D with parallax | `.tilt-*` in `src/index.css`, `src/hooks/useTiltParallax.ts` (strength is set by the constants at the top) |
-| Sections fade in on scroll | `.reveal` in `src/index.css`, `src/components/ui/Reveal.tsx` |
+| Hero particles, cursor glow, entrance sequence, scroll reveals, counters, skill bars, floating shapes | [`src/effects/effects.ts`](src/effects/effects.ts) |
+| Cards that tilt in 3D under the mouse | [`src/components/Tilt.tsx`](src/components/Tilt.tsx) |
+| Buttons pulled towards the mouse | [`src/components/MagneticLink.tsx`](src/components/MagneticLink.tsx) |
+| "Explore My Journey" zoomable map | [`src/components/Journey.tsx`](src/components/Journey.tsx) |
 
 ## Photo, CV and preview image
 
 | File | What it is |
 | --- | --- |
-| `src/assets/faisal.jpg` | Portrait. The current one is taken from the CV and is small (161×208 px); a larger photo can replace it. |
+| `src/assets/faisal.jpg` | Portrait. The current one is taken from the CV and is small (161×208 px), so it looks soft in the large hero ring. Replace it with a photo at least 700 px wide. |
 | `public/Muhammed-Faisal-CV.pdf` | The CV behind every "Download CV" button. Replace the file to update it. |
 | `public/og.png`, `public/apple-touch-icon.png` | Link-preview card and home-screen icon. |
 
-After changing the name, headline or photo, regenerate the last two (needs Google Chrome):
+After changing the name, titles or photo, regenerate the last two (needs Google Chrome):
 
 ```bash
 npm run og

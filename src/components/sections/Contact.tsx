@@ -1,98 +1,153 @@
-import { Download, Mail, Phone } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { profile } from '../../data/profile.ts'
-import { cvHref, linkedinHref, mailHref, telHref, whatsappHref } from '../../lib/links.ts'
-import { Container } from '../layout/Container.tsx'
-import { ButtonLink } from '../ui/ButtonLink.tsx'
-import { CopyButton } from '../ui/CopyButton.tsx'
-import { LinkedInIcon, WhatsAppIcon } from '../ui/icons.tsx'
-import { Reveal } from '../ui/Reveal.tsx'
+import { cvHref, gmailCompose, linkedinHref, mailHref, telHref, whatsappHref } from '../../lib/links.ts'
+import { Icon } from '../Icon.tsx'
+import { Tilt } from '../Tilt.tsx'
 
-const invitation = `${
-  profile.openToWork ? `I’m open to work and ${profile.availability.toLowerCase()}. ` : ''
-}Reach me on WhatsApp, by phone or by email.`
+type Field = 'name' | 'email' | 'message'
 
+const EMPTY: Record<Field, string> = { name: '', email: '', message: '' }
+const UNTOUCHED: Record<Field, boolean> = { name: false, email: false, message: false }
+
+const isValid: Record<Field, (value: string) => boolean> = {
+  name: (value) => value.trim().length >= 2,
+  email: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
+  message: (value) => value.trim().length >= 10,
+}
+
+/**
+ * Contact cards, then a short form. The form has no server behind it: it opens
+ * Gmail's compose window with the message filled in, as the reference site does.
+ */
 export function Contact() {
   const { contact } = profile
+  const [values, setValues] = useState(EMPTY)
+  const [touched, setTouched] = useState(UNTOUCHED)
+  const [sent, setSent] = useState(false)
+
+  const invalid = (field: Field) => touched[field] && !isValid[field](values[field])
+
+  const field = (name: Field) => ({
+    value: values[name],
+    onChange: (event: { target: { value: string } }) =>
+      setValues((current) => ({ ...current, [name]: event.target.value })),
+    onBlur: () => setTouched((current) => ({ ...current, [name]: true })),
+    className: invalid(name) ? 'invalid' : undefined,
+    'aria-invalid': invalid(name) || undefined,
+    'aria-describedby': invalid(name) ? `cf-${name}-error` : undefined,
+  })
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!(Object.keys(isValid) as Field[]).every((name) => isValid[name](values[name]))) {
+      setTouched({ name: true, email: true, message: true })
+      return
+    }
+    const name = values.name.trim()
+    const subject = `Portfolio Inquiry from ${name}`
+    const body = `${values.message.trim()}\n\n— ${name} (${values.email.trim()})`
+    window.open(gmailCompose(subject, body), '_blank', 'noopener')
+    setSent(true)
+    setValues(EMPTY)
+    setTouched(UNTOUCHED)
+  }
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="py-12 sm:py-16">
-      <Container>
-        <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-feature px-6 py-10 text-on-feature shadow-card sm:px-12 sm:py-14">
-            <div aria-hidden="true" className="feature-glow" />
+    <section id="contact" className="section section-alt">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-tag">Let&rsquo;s Talk</span>
+          <h2 className="section-title">Get In Touch</h2>
+          <p className="section-subtitle">{profile.contactIntro}</p>
+        </div>
 
-            <div className="relative">
-              <p className="text-sm font-semibold tracking-wider text-feature-accent uppercase">
-                Contact
-              </p>
-              <h2
-                id="contact-title"
-                className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-5xl"
-              >
-                Let’s talk
-              </h2>
-              <p className="mt-4 max-w-xl text-lg text-pretty text-on-feature-muted">
-                {invitation}
-              </p>
-
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-                <ButtonLink href={whatsappHref} external variant="whatsapp" size="lg">
-                  <WhatsAppIcon size={20} /> WhatsApp
-                </ButtonLink>
-                <ButtonLink href={telHref} variant="light" size="lg">
-                  <Phone size={18} aria-hidden="true" /> Call
-                </ButtonLink>
-                <ButtonLink href={mailHref} variant="inverse" size="lg">
-                  <Mail size={18} aria-hidden="true" /> Email
-                </ButtonLink>
-                <ButtonLink href={linkedinHref} external variant="inverse" size="lg">
-                  <LinkedInIcon size={18} /> LinkedIn
-                </ButtonLink>
-                <ButtonLink
-                  href={cvHref}
-                  download
-                  variant="inverse"
-                  size="lg"
-                  className="col-span-2"
-                >
-                  <Download size={18} aria-hidden="true" /> Download CV
-                </ButtonLink>
-              </div>
-
-              {/* Printed in full: tapping to call does little on a desktop. */}
-              {/* min-w-0 lets a row shrink to its column; long values wrap, never clip. */}
-              <ul className="mt-10 grid gap-3 md:grid-cols-2">
-                <li className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 p-3.5 ring-1 ring-white/15 ring-inset sm:gap-4 sm:p-4">
-                  <Phone size={20} aria-hidden="true" className="shrink-0 text-feature-accent" />
-                  <p className="min-w-0 flex-1">
-                    <span className="block text-sm text-on-feature-muted">Phone and WhatsApp</span>
-                    <a
-                      href={telHref}
-                      className="block rounded-md font-semibold wrap-anywhere tabular-nums underline-offset-4 hover:underline sm:text-lg"
-                    >
-                      {contact.phone}
-                    </a>
-                  </p>
-                  <CopyButton value={contact.phone} label="phone number" />
-                </li>
-                <li className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 p-3.5 ring-1 ring-white/15 ring-inset sm:gap-4 sm:p-4">
-                  <Mail size={20} aria-hidden="true" className="shrink-0 text-feature-accent" />
-                  <p className="min-w-0 flex-1">
-                    <span className="block text-sm text-on-feature-muted">Email</span>
-                    <a
-                      href={mailHref}
-                      className="block rounded-md font-semibold wrap-anywhere underline-offset-4 hover:underline sm:text-lg"
-                    >
-                      {contact.email}
-                    </a>
-                  </p>
-                  <CopyButton value={contact.email} label="email address" />
-                </li>
-              </ul>
+        <div className="contact-grid">
+          <Tilt href={mailHref} className="contact-card">
+            <Icon name="envelope" />
+            <div>
+              <span className="contact-label">Email</span>
+              <span className="contact-value">{contact.email}</span>
+            </div>
+          </Tilt>
+          <Tilt href={telHref} className="contact-card">
+            <Icon name="phone" />
+            <div>
+              <span className="contact-label">{contact.phoneLabel}</span>
+              <span className="contact-value">{contact.phone}</span>
+            </div>
+          </Tilt>
+          <Tilt href={whatsappHref} target="_blank" rel="noopener noreferrer" className="contact-card">
+            <Icon name="whatsapp" />
+            <div>
+              <span className="contact-label">WhatsApp</span>
+              <span className="contact-value">{contact.phone}</span>
+            </div>
+          </Tilt>
+          <Tilt href={linkedinHref} target="_blank" rel="noopener noreferrer" className="contact-card">
+            <Icon name="linkedin" />
+            <div>
+              <span className="contact-label">LinkedIn</span>
+              <span className="contact-value">{contact.linkedinLabel}</span>
+            </div>
+          </Tilt>
+          <div className="contact-card no-link">
+            <Icon name="location" />
+            <div>
+              <span className="contact-label">Location</span>
+              <span className="contact-value">{contact.locationLabel}</span>
             </div>
           </div>
-        </Reveal>
-      </Container>
+        </div>
+
+        <form className="contact-form" onSubmit={submit} noValidate>
+          <div className="form-row">
+            <div className="form-field">
+              <label htmlFor="cf-name">Name</label>
+              <input id="cf-name" type="text" autoComplete="name" {...field('name')} />
+              {invalid('name') && (
+                <span id="cf-name-error" className="field-error">
+                  Please enter your name (min 2 characters).
+                </span>
+              )}
+            </div>
+            <div className="form-field">
+              <label htmlFor="cf-email">Email</label>
+              <input id="cf-email" type="email" autoComplete="email" {...field('email')} />
+              {invalid('email') && (
+                <span id="cf-email-error" className="field-error">
+                  Please enter a valid email address.
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="form-field">
+            <label htmlFor="cf-message">Message</label>
+            <textarea id="cf-message" rows={5} {...field('message')} />
+            {invalid('message') && (
+              <span id="cf-message-error" className="field-error">
+                Please enter a message (min 10 characters).
+              </span>
+            )}
+          </div>
+
+          <button type="submit" className="btn btn-primary btn-lg">
+            <Icon name="paper-plane" /> Send Message
+          </button>
+
+          {sent && (
+            // <output> is announced by screen readers when it appears.
+            <output className="form-status form-status-success">
+              <Icon name="circle-check" /> Opening Gmail with your message ready to send…
+            </output>
+          )}
+        </form>
+
+        <div className="contact-cta">
+          <a href={cvHref} download className="btn btn-outline btn-lg">
+            <Icon name="download" /> Download CV
+          </a>
+        </div>
+      </div>
     </section>
   )
 }

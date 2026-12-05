@@ -1,86 +1,88 @@
-import {
-  ClipboardList,
-  CodeXml,
-  Globe,
-  Megaphone,
-  PenTool,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
-import { useRef, type CSSProperties } from 'react'
-import { profile, type SkillGroupId } from '../../data/profile.ts'
-import { useStackDepth } from '../../hooks/useStackDepth.ts'
-import { Section } from '../layout/Section.tsx'
-import { Chip } from '../ui/Chip.tsx'
-import { Reveal } from '../ui/Reveal.tsx'
+import type { CSSProperties } from 'react'
+import { profile, type TagGroup, type TechSkill } from '../../data/profile.ts'
+import { Icon, Logo } from '../Icon.tsx'
+import { Tilt } from '../Tilt.tsx'
 
-const ICONS: Record<SkillGroupId, LucideIcon> = {
-  technical: CodeXml,
-  design: PenTool,
-  web: Globe,
-  marketing: Megaphone,
-  project: ClipboardList,
-  team: Users,
+const { skills } = profile
+
+// The skill cards, grouped under their category in the order the content lists them.
+const categories = skills.tech.reduce<Array<{ category: string; skills: TechSkill[] }>>(
+  (groups, skill) => {
+    const group = groups.find((entry) => entry.category === skill.category)
+    if (group) group.skills.push(skill)
+    else groups.push({ category: skill.category, skills: [skill] })
+    return groups
+  },
+  [],
+)
+
+function TagCloud({ group }: { group: TagGroup }) {
+  return (
+    <div className="skills-block">
+      <h3 className="skills-subtitle">
+        <Icon name={group.icon} /> {group.title}
+      </h3>
+      <div className="tag-cloud">
+        {group.items.map((item) => (
+          <span key={item} className="tag">
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
 }
 
-const twoDigits = (value: number) => String(value).padStart(2, '0')
-
-/**
- * Skill groups as a pile of cards: while you scroll, each card pins below the
- * header and the next one slides over it. The pinning is CSS (.stack-card in
- * index.css); useStackDepth shrinks and dims the cards underneath.
- */
 export function Skills() {
-  const listRef = useRef<HTMLUListElement>(null)
-  useStackDepth(listRef)
-
-  const total = twoDigits(profile.skills.length)
-
   return (
-    <Section id="skills" eyebrow="Skills" title="What I work with">
-      <ul ref={listRef} className="space-y-5">
-        {profile.skills.map((group, index) => {
-          const Icon = ICONS[group.id]
-          return (
-            // --stack-index sets how far down each card pins, so the edges of
-            // the cards beneath stay visible. The <li> must stay a direct child
-            // of the list for the pinning to work.
-            <li
-              key={group.id}
-              className="stack-card"
-              style={{ '--stack-index': index } as CSSProperties}
-            >
-              <Reveal>
-                <article className="stack-card-body rounded-3xl border border-line bg-surface p-6 sm:p-8 md:grid md:min-h-56 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10">
-                  <div className="flex items-center gap-4 md:flex-col md:items-start md:gap-0">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent"
-                    >
-                      <Icon size={22} />
-                    </span>
-                    <div className="md:mt-6">
-                      <p aria-hidden="true" className="text-sm font-semibold text-muted tabular-nums">
-                        {twoDigits(index + 1)} / {total}
-                      </p>
-                      <h3 className="mt-0.5 font-display text-xl font-bold text-ink sm:text-2xl">
-                        {group.title}
-                      </h3>
+    <section id="skills" className="section section-alt">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-tag">What I Do</span>
+          <h2 className="section-title">Skills &amp; Expertise</h2>
+        </div>
+
+        <TagCloud group={skills.lead} />
+
+        {categories.map((group) => (
+          <div key={group.category} className="skills-block">
+            <h3 className="skills-subtitle">
+              <Icon name="code" /> {group.category}
+            </h3>
+            <div className="skill-grid">
+              {group.skills.map((skill) => (
+                <Tilt key={skill.name} className="skill-card">
+                  <div className="skill-icon">
+                    {skill.logo ? (
+                      <Logo name={skill.logo} title={skill.name} />
+                    ) : (
+                      <Icon name={skill.icon ?? 'code'} />
+                    )}
+                  </div>
+                  <div className="skill-info">
+                    <div className="skill-name-row">
+                      <span className="skill-name">{skill.name}</span>
+                      <span className="skill-percent">{skill.proficiency}%</span>
+                    </div>
+                    <div className="skill-bar">
+                      {/* The bar fills when it scrolls into view (effects.ts reads data-target). */}
+                      <div
+                        className="skill-bar-fill"
+                        data-target={skill.proficiency}
+                        style={{ '--target': `${skill.proficiency}%` } as CSSProperties}
+                      />
                     </div>
                   </div>
-                  <ul className="mt-5 flex flex-wrap content-start gap-2 md:mt-1">
-                    {group.items.map((skill) => (
-                      <li key={skill}>
-                        <Chip>{skill}</Chip>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-            </li>
-          )
-        })}
-      </ul>
-    </Section>
+                </Tilt>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {skills.more.map((group) => (
+          <TagCloud key={group.title} group={group} />
+        ))}
+      </div>
+    </section>
   )
 }

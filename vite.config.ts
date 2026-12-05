@@ -31,6 +31,11 @@ function profileMeta(siteUrl: string): Plugin {
   const imageUrl = siteUrl ? `${siteUrl}/og.png` : 'og.png'
   const phoneDigits = contact.phone.replace(/\D/g, '')
 
+  // The Languages tag group reads "English (Fluent)"; structured data wants just the name.
+  const languageGroup = profile.skills.more.find((group) => group.title === 'Languages')
+  const languages = (languageGroup?.items ?? []).map((item) => item.replace(/\s*\(.*\)$/, ''))
+  const otherSkills = profile.skills.more.filter((group) => group !== languageGroup)
+
   // Phone and email are deliberately left out of the structured data.
   const person = {
     '@context': 'https://schema.org',
@@ -45,8 +50,12 @@ function profileMeta(siteUrl: string): Plugin {
       addressCountry: profile.countryCode,
     },
     sameAs: [contact.linkedin],
-    knowsAbout: profile.skills.flatMap((group) => group.items),
-    knowsLanguage: profile.languages.map((language) => language.name),
+    knowsAbout: [
+      ...profile.skills.tech.map((skill) => skill.name),
+      ...profile.skills.lead.items,
+      ...otherSkills.flatMap((group) => group.items),
+    ],
+    knowsLanguage: languages,
     alumniOf: { '@type': 'CollegeOrUniversity', name: profile.education[0].school },
   }
 
@@ -56,7 +65,7 @@ function profileMeta(siteUrl: string): Plugin {
     `<p><strong>${escapeHtml(profile.headline)}</strong> · ${escapeHtml(profile.location)}</p>`,
     `<p>${escapeHtml(description)}</p>`,
     '<p>',
-    `<a href="https://wa.me/${contact.whatsapp.number ?? phoneDigits}">WhatsApp</a> · `,
+    `<a href="https://wa.me/${contact.whatsapp[0]?.number ?? phoneDigits}">WhatsApp</a> · `,
     `<a href="tel:+${phoneDigits}">${escapeHtml(contact.phone)}</a> · `,
     `<a href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a> · `,
     `<a href="${escapeHtml(contact.linkedin)}">LinkedIn</a> · `,
