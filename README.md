@@ -57,9 +57,15 @@ After changing the name, headline or photo, regenerate the last two (needs Googl
 npm run og
 ```
 
-## Going live
+## Deployment
 
-1. Copy `.env.example` to `.env.production` and set `VITE_SITE_URL` to the final address.
-   WhatsApp and LinkedIn only show the preview image when its address is absolute.
-2. Run `npm run build`.
-3. Upload the contents of `dist/` to any static host.
+- **Code:** private GitHub repository `manukbinu/faisal`.
+- **Hosting:** Vercel project `faisal`, live at <https://faisal-ebon.vercel.app>.
+- **Publishing:** every push to `main` builds and goes live automatically.
+
+WhatsApp and LinkedIn only show the preview image when its address is absolute. On Vercel the
+build learns the site's address by itself, and it switches to a custom domain automatically on
+the next deployment after one is added to the project.
+
+To host it somewhere else, or to force a particular address, copy `.env.example` to
+`.env.production`, set `VITE_SITE_URL`, run `npm run build` and upload the contents of `dist/`.
