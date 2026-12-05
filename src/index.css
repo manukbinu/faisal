@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+/* dark: utilities follow the site's theme switch, not the operating system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Change the look of the whole site here.
+   Every text and background pair below passes WCAG AA contrast (4.5:1).
+   --canvas must match the theme colours in index.html and hooks/useTheme.ts.
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --canvas: #f7f9fc; /* page background */
+  --surface: #ffffff; /* cards */
+  --subtle: #eef2f8; /* chips, hover fills */
+  --ink: #0b1b33; /* main text */
+  --muted: #51607a; /* supporting text */
+  --line: #e3e8f0; /* hairline borders */
+
+  --brand: #00366d; /* the CV's navy */
+  --on-brand: #ffffff;
+
+  --accent: #047857; /* green text and icons */
+  --accent-fill: #10b981; /* green fills: status dot, WhatsApp button */
+  --accent-soft: #e6f6ef; /* pale green background */
+  --on-accent: #052e22; /* text on green fills */
+
+  --feature: #00366d; /* contact card */
+  --on-feature: #ffffff;
+  --on-feature-muted: #c9d8ee;
+  --feature-accent: #6ee7b7;
+
+  --card-shadow: 0 1px 2px rgb(11 27 51 / 0.05), 0 12px 32px -16px rgb(11 27 51 / 0.18);
+  /* Cast upwards, onto the card a stacked card slides over. */
+  --stack-shadow: 0 -12px 28px -18px rgb(11 27 51 / 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #0a1322;
+  --surface: #101c30;
+  --subtle: #17253d;
+  --ink: #e8eef7;
+  --muted: #9aa9c0;
+  --line: #1e2c45;
+
+  --brand: #8ab4ff;
+  --on-brand: #0a1322;
+
+  --accent: #34d399;
+  --accent-fill: #34d399;
+  --accent-soft: #0e2b26;
+  --on-accent: #052e22;
+
+  --feature: #0f2f5e;
+  --on-feature: #ffffff;
+  --on-feature-muted: #c9d8ee;
+  --feature-accent: #6ee7b7;
+
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.65);
+  --stack-shadow: 0 -12px 28px -18px rgb(0 0 0 / 0.8);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display:
+    "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Maps the tokens to Tailwind utilities: bg-canvas, text-ink, border-line... */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-feature: var(--feature);
+  --color-on-feature: var(--on-feature);
+  --color-on-feature-muted: var(--on-feature-muted);
+  --color-feature-accent: var(--feature-accent);
+  --shadow-card: var(--card-shadow);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-fill);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent-fill) 30%, transparent);
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Visitors who ask for less motion get none. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Fade-and-rise the first time an element scrolls into view (see Reveal.tsx). */
+  .reveal {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Skills: a pile of cards. While you scroll, each card pins just below the
+     header and the next one slides over it. --stack-index (set per card in
+     Skills.tsx) pins each a little lower, so the edges of the cards beneath
+     stay visible. Off on short screens, where a pinned card could be cut off,
+     and for visitors who ask for less motion: the cards are then a plain list. */
+  @media (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    .stack-card {
+      position: sticky;
+      top: calc(5.5rem + var(--stack-index, 0) * 0.875rem);
+    }
+  }
+
+  /* --stack-depth (set by hooks/useStackDepth.ts) counts the cards lying on top
+     of this one. Covered cards shrink and dim a little, like a real pile. */
+  .stack-card-body {
+    position: relative;
+    box-shadow: var(--card-shadow), var(--stack-shadow);
+    transform: scale(calc(1 - var(--stack-depth, 0) * 0.03));
+    transform-origin: top center;
+  }
+
+  .stack-card-body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #000;
+    opacity: calc(var(--stack-depth, 0) * 0.035);
+    pointer-events: none;
+  }
+
+  /* Experience: 3D tilt and parallax. hooks/useTiltParallax.ts writes the
+     numbers: --tilt-x and --tilt-y are degrees, --drift is how far the large
+     year numeral lags behind its card while scrolling. With reduced motion the
+     hook never runs, so every value stays at zero and the cards sit flat. */
+  .tilt-card {
+    transform: perspective(70rem) rotateX(calc(var(--tilt-x, 0) * 1deg))
+      rotateY(calc(var(--tilt-y, 0) * 1deg));
+    will-change: transform;
+  }
+
+  /* Layers slide against each other as the card tilts, which reads as depth:
+     near layers follow the tilt, the far layer moves the other way. */
+  .tilt-near {
+    transform: translate(calc(var(--tilt-y, 0) * 2px), calc(var(--tilt-x, 0) * -2px));
+  }
+
+  .tilt-far {
+    transform: translate(
+      calc(var(--tilt-y, 0) * -5px),
+      calc(var(--tilt-x, 0) * 5px + var(--drift, 0px))
+    );
+  }
+
+  /* A soft highlight that follows the pointer across a card. */
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      26rem circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      color-mix(in oklab, var(--accent-fill) 16%, transparent),
+      transparent 65%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tilt-zone:hover .tilt-glare {
+      opacity: 1;
+    }
+  }
+
+  /* Soft colour washes and a faint grid behind the hero. */
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        42rem 26rem at 90% -8%,
+        color-mix(in oklab, var(--accent-fill) 16%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        38rem 24rem at 2% -12%,
+        color-mix(in oklab, var(--brand) 12%, transparent),
+        transparent 70%
+      );
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.6;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 3rem 3rem;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 20%, transparent 75%);
+  }
+
+  /* Glow inside the navy contact card. */
+  .feature-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        36rem 22rem at 100% 0%,
+        color-mix(in oklab, var(--accent-fill) 32%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(30rem 20rem at 0% 100%, rgb(138 180 255 / 0.2), transparent 65%);
+  }
+}
