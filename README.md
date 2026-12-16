@@ -68,7 +68,7 @@ npm run og
 
 ## Deployment
 
-- **Code:** private GitHub repository `manukbinu/faisal`.
+- **Code:** public GitHub repository `manukbinu/faisal`. Keep it public: on Vercel's free plan a commit to a private repository only deploys if its author owns the Vercel team, so a collaborator's pushes would be blocked.
 - **Hosting:** Vercel project `faisal`, live at <https://faisalnijas.com> (also <https://faisal-ebon.vercel.app>).
 - **Publishing:** every push to `main` builds and goes live automatically, usually within a minute. Vercel gives every other branch its own preview address, so a change can be looked at before it reaches `main`.
 - **Checks:** every push also runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions: `npm ci`, `npm run lint` and `npm run build`. A red cross next to a commit on GitHub means one of them failed; run `npm run lint` and `npm run build` locally to see why. The workflow only checks; Vercel does the publishing.
