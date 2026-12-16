@@ -69,8 +69,11 @@ npm run og
 ## Deployment
 
 - **Code:** private GitHub repository `manukbinu/faisal`.
-- **Hosting:** Vercel project `faisal`, live at <https://faisal-ebon.vercel.app>.
-- **Publishing:** every push to `main` builds and goes live automatically.
+- **Hosting:** Vercel project `faisal`, live at <https://faisalnijas.com> (also <https://faisal-ebon.vercel.app>).
+- **Publishing:** every push to `main` builds and goes live automatically, usually within a minute. Vercel gives every other branch its own preview address, so a change can be looked at before it reaches `main`.
+- **Checks:** every push also runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions: `npm ci`, `npm run lint` and `npm run build`. A red cross next to a commit on GitHub means one of them failed; run `npm run lint` and `npm run build` locally to see why. The workflow only checks; Vercel does the publishing.
+
+To change the site: edit, check with `npm run lint && npm run build`, then push to `main`.
 
 WhatsApp and LinkedIn only show the preview image when its address is absolute. On Vercel the
 build learns the site's address by itself, and it switches to a custom domain automatically on
