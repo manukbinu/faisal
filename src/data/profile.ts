@@ -240,7 +240,7 @@ export const profile: Profile = {
   name: 'Muhammed Faisal',
   shortName: 'Faisal',
   initials: 'MF',
-  headline: 'Front-End Developer & UI/UX Designer',
+  headline: 'Full Stack Developer & UI/UX Designer',
   location: 'Dubai, United Arab Emirates',
   city: 'Dubai',
   countryCode: 'AE',
@@ -259,9 +259,9 @@ export const profile: Profile = {
 
   hero: {
     greeting: 'Hello, I’m',
-    titles: ['Front-End Developer', 'UI/UX Designer', 'Responsive Web'],
+    titles: ['Full Stack Developer', 'UI/UX Designer', 'Responsive Web'],
     intro:
-      'Front-end developer and UI/UX designer with **15+ years** of experience building responsive web interfaces — from Angular applications and REST API integrations to WordPress websites.',
+      'Full stack developer and UI/UX designer with **15+ years** of experience building responsive web applications — from Angular interfaces and RESTful APIs to databases and WordPress websites.',
     badges: [
       { icon: 'location', text: 'Dubai, UAE (Available Immediately)' },
       { icon: 'car', text: 'UAE Driving Licence · Willing to Travel' },
@@ -274,7 +274,7 @@ export const profile: Profile = {
 
   about: {
     paragraphs: [
-      'I’m a **front-end developer and UI/UX designer** based in Dubai. My experience covers web development, digital solutions and project coordination, across both software development and digital marketing.',
+      'I’m a **full stack developer and UI/UX designer** based in Dubai. My experience covers web development, digital solutions and project coordination, across both software development and digital marketing.',
       'My core stack is **HTML, CSS, JavaScript and Angular**, alongside **PHP and WordPress** — building responsive interfaces, integrating RESTful APIs and keeping websites running well.',
       'I manage client relationships, coordinate technical teams and deliver projects efficiently, shaping solutions around business objectives with a strong focus on **quality, client satisfaction and business growth**.',
       'My design work earned the **Best UI/UX Designer award** at Ionob Technologies in 2022, and an award from Advansoft in Dubai for delivering the company website.',
@@ -349,7 +349,7 @@ export const profile: Profile = {
         icon: 'globe',
         items: [
           'Website Development',
-          'Front-End Development',
+          'Full Stack Development',
           'Responsive Design',
           'Website Maintenance',
           'CMS Management',
@@ -540,7 +540,7 @@ export const profile: Profile = {
   ],
 
   contactIntro:
-    'I’m actively looking for Front-End Developer and UI/UX Designer roles in the UAE. Available immediately.',
+    'I’m actively looking for Full Stack Developer and UI/UX Designer roles in the UAE. Available immediately.',
 
   // "Explore My Journey": the career drawn as a map. Nodes sit on a 3000 × 2000
   // canvas around the centre (1500, 1000); the tour flies between them in order.
@@ -554,7 +554,7 @@ export const profile: Profile = {
         icon: 'terminal',
         tag: 'root@faisal:~$',
         title: 'Muhammed Faisal',
-        sub: 'Front-End Developer · UI/UX Designer',
+        sub: 'Full Stack Developer · UI/UX Designer',
         items: [],
       },
       {
@@ -642,7 +642,7 @@ export const profile: Profile = {
         y: 1440,
         icon: 'layers',
         tag: 'import { stack }',
-        title: 'Front-End & Design Stack',
+        title: 'Full Stack & Design',
         sub: 'What I build with',
         items: [
           'HTML · CSS · SASS · JavaScript',
@@ -699,8 +699,8 @@ export const profile: Profile = {
       { node: 'r2014', scale: 1.25, code: '> 2014', caption: 'Four years in Dubai — the Advansoft website' },
       { node: 'r2018', scale: 1.25, code: '> 2018', caption: 'Maintaining websites and tuning APIs' },
       { node: 'r2020', scale: 1.25, code: '> 2020', caption: 'Reusable Angular components at Emids' },
-      { node: 'r2021', scale: 1.25, code: '> 2021', caption: 'ERP front-end for Worldstar Holding, Dubai' },
-      { node: 'skills', scale: 1.15, code: 'import *', caption: 'A front-end, web and design stack' },
+      { node: 'r2021', scale: 1.25, code: '> 2021', caption: 'ERP web application for Worldstar Holding, Dubai' },
+      { node: 'skills', scale: 1.15, code: 'import *', caption: 'A full stack and design toolkit' },
       { node: 'projects', scale: 1.2, code: 'deploy()', caption: 'Web applications and websites, shipped' },
       { node: 'awards', scale: 1.3, code: 'unlock()', caption: 'Recognised for UI/UX design and delivery' },
       { node: 'contact', scale: 1.4, code: 'connect()', caption: 'Let’s build something — get in touch' },
@@ -709,6 +709,6 @@ export const profile: Profile = {
 
   seo: {
     description:
-      'Front-end developer and UI/UX designer in Dubai with 15+ years in web development, working with Angular, JavaScript and responsive design. Open to work and available immediately.',
+      'Full stack developer and UI/UX designer in Dubai with 15+ years in web development, working with Angular, JavaScript, PHP and RESTful APIs. Open to work and available immediately.',
   },
 }

@@ -27,7 +27,7 @@ export function Recognition() {
                 <div>
                   <span className="lp-company">Certifications</span>
                   <span className="lp-meta">
-                    {certifications.length} completed &middot; Front-end fundamentals
+                    {certifications.length} completed &middot; Web development fundamentals
                   </span>
                 </div>
               </div>
