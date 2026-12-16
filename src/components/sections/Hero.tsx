@@ -83,8 +83,8 @@ export function Hero({ onOpenJourney }: { onOpenJourney: () => void }) {
                 src={portrait}
                 alt={name}
                 className="hero-photo"
-                width={161}
-                height={208}
+                width={800}
+                height={800}
                 fetchPriority="high"
               />
             </div>

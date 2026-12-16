@@ -22,8 +22,8 @@ export function About() {
                   src={portrait}
                   alt={name}
                   className="avatar-photo"
-                  width={161}
-                  height={208}
+                  width={800}
+                  height={800}
                   loading="lazy"
                 />
               </div>

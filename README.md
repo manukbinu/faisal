@@ -56,7 +56,7 @@ All of it switches off for visitors who ask their device for reduced motion.
 
 | File | What it is |
 | --- | --- |
-| `src/assets/faisal.jpg` | Portrait. The current one is taken from the CV and is small (161×208 px), so it looks soft in the large hero ring. Replace it with a photo at least 700 px wide. |
+| `src/assets/faisal.jpg` | Portrait, a square 800×800 px crop centred on the face (it is shown in circles, so a square crop keeps the framing the same everywhere). To replace it, use a photo at least 700 px wide and update the `width`/`height` on the `<img>` in `Hero.tsx` and `About.tsx` to match. |
 | `public/Muhammed-Faisal-CV.pdf` | The CV behind every "Download CV" button. Replace the file to update it. |
 | `public/og.png`, `public/apple-touch-icon.png` | Link-preview card and home-screen icon. |
 
