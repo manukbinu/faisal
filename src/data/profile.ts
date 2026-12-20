@@ -165,6 +165,8 @@ export interface JourneyStop {
 
 export interface Profile {
   name: string
+  /** Shown in the opening intro only. */
+  fullName: string
   /** The name he goes by, for greetings such as "Hello Faisal". */
   shortName: string
   initials: string
@@ -238,6 +240,7 @@ const EMAIL = 'faisalnijas@gmail.com'
 
 export const profile: Profile = {
   name: 'Muhammed Faisal',
+  fullName: 'Vadakkayil Muhammed Faisal',
   shortName: 'Faisal',
   initials: 'MF',
   headline: 'Full Stack Developer & UI/UX Designer',

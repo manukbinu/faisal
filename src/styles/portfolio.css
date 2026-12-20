@@ -2112,3 +2112,31 @@ a.wa-main { text-decoration: none; }
 /* The certifications card has a longer subtitle than the reference's, so its
    icon tile is told not to squeeze on narrow screens. */
 .cert-card .lp-logo { flex-shrink: 0; }
+
+/* ── Intro curtain (components/Intro.tsx) ── */
+.intro { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; overflow: hidden; }
+.intro-panel { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--dark); }
+.intro-panel-top {
+  top: 0;
+  background-image: radial-gradient(ellipse 60% 70% at 50% 100%, rgba(26,86,219,0.22), transparent 70%);
+}
+.intro-panel-bottom {
+  bottom: 0;
+  background-image: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(26,86,219,0.22), transparent 70%);
+}
+.intro-content { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 20px; text-align: center; }
+.intro-mark { position: relative; display: grid; place-items: center; width: 112px; height: 112px; margin-bottom: 28px; }
+.intro-mark svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.intro-ring { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+.intro-initials { font-family: var(--font-mono); font-size: 2rem; font-weight: 600; color: #fff; }
+.intro-name {
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.3em;
+  font-size: clamp(2rem, 6vw, 3.75rem); font-weight: 800; line-height: 1.15; color: #fff;
+}
+.intro-word { display: inline-flex; overflow: hidden; }
+.intro-letter { display: inline-block; }
+.intro-titles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; color: var(--text-muted); letter-spacing: 0.04em; }
+.intro-track { position: absolute; bottom: 72px; left: 50%; width: min(220px, 60vw); height: 2px; transform: translateX(-50%); background: var(--border); }
+.intro-progress { height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+.intro-skip { position: absolute; bottom: 20px; right: 20px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
+.intro-skip:hover { color: #fff; border-color: var(--accent); }

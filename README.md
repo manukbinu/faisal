@@ -47,6 +47,7 @@ All of it switches off for visitors who ask their device for reduced motion.
 
 | Effect | Where it lives |
 | --- | --- |
+| Opening intro: once per tab, skippable; add `?intro` to the address to replay | [`src/components/Intro.tsx`](src/components/Intro.tsx) |
 | Hero particles, cursor glow, entrance sequence, scroll reveals, counters, skill bars, floating shapes | [`src/effects/effects.ts`](src/effects/effects.ts) |
 | Cards that tilt in 3D under the mouse | [`src/components/Tilt.tsx`](src/components/Tilt.tsx) |
 | Buttons pulled towards the mouse | [`src/components/MagneticLink.tsx`](src/components/MagneticLink.tsx) |
