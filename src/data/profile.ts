@@ -261,14 +261,14 @@ export const profile: Profile = {
     greeting: 'Hello, I’m',
     titles: ['Full Stack Developer', 'UI/UX Designer', 'Responsive Web'],
     intro:
-      'Full stack developer and UI/UX designer with **15+ years** of experience building responsive web applications — from Angular interfaces and RESTful APIs to databases and WordPress websites.',
+      'Full stack developer and UI/UX designer with **10+ years** of experience building responsive web applications — from Angular interfaces and RESTful APIs to databases and WordPress websites.',
     badges: [
       { icon: 'location', text: 'Dubai, UAE (Available Immediately)' },
       { icon: 'car', text: 'UAE Driving Licence · Willing to Travel' },
     ],
     chips: [
       { icon: 'trophy', text: 'Best UI/UX Designer 2022' },
-      { icon: 'code', text: '15+ Years in Web' },
+      { icon: 'code', text: '10+ Years in Web' },
     ],
   },
 
@@ -282,7 +282,7 @@ export const profile: Profile = {
     // Each number is taken from the CV's dates: first job in 2011, six
     // employers, the Advansoft role in Dubai from 2014 to 2018, two awards.
     stats: [
-      { value: '15+', label: 'Years Experience' },
+      { value: '10+', label: 'Years Experience' },
       { value: '6', label: 'Companies' },
       { value: '4', label: 'Years in Dubai' },
       { value: '2', label: 'Awards Won' },
@@ -693,7 +693,7 @@ export const profile: Profile = {
 
     tour: [
       { node: 'origin', scale: 1.5, code: '$ whoami', caption: 'Muhammed Faisal — where the journey begins' },
-      { x: 1500, y: 1000, scale: 0.5, code: '$ git log --graph', caption: '15+ years, mapped as one connected system' },
+      { x: 1500, y: 1000, scale: 0.5, code: '$ git log --graph', caption: '10+ years, mapped as one connected system' },
       { node: 'r2011', scale: 1.25, code: '> 2011', caption: 'It started in Bangalore — customizing websites' },
       { node: 'r2012', scale: 1.25, code: '> 2012', caption: 'Building WordPress websites at IPIX Solutions' },
       { node: 'r2014', scale: 1.25, code: '> 2014', caption: 'Four years in Dubai — the Advansoft website' },
@@ -709,6 +709,6 @@ export const profile: Profile = {
 
   seo: {
     description:
-      'Full stack developer and UI/UX designer in Dubai with 15+ years in web development, working with Angular, JavaScript, PHP and RESTful APIs. Open to work and available immediately.',
+      'Full stack developer and UI/UX designer in Dubai with 10+ years in web development, working with Angular, JavaScript, PHP and RESTful APIs. Open to work and available immediately.',
   },
 }
