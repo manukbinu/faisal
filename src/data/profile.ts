@@ -262,7 +262,7 @@ export const profile: Profile = {
 
   hero: {
     greeting: 'Hello, I’m',
-    titles: ['Full Stack Developer', 'UI/UX Designer', 'Responsive Web'],
+    titles: ['Full Stack Developer', 'UI/UX Designer', 'AI / ML Engineer'],
     intro:
       'Full stack developer and UI/UX designer with **10+ years** of experience building responsive web applications — from Angular interfaces and RESTful APIs to databases and WordPress websites.',
     badges: [
